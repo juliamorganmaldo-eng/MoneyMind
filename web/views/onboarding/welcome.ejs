@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title: 'Welcome — MoneyMind' }) %>
+<body class="app-body">
+  <header class="app-header">
+    <a href="/dashboard" class="brand brand-link" aria-label="MoneyMind">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">MoneyMind</span>
+    </a>
+    <div class="header-actions">
+      <form method="POST" action="/logout" class="logout-form">
+        <button type="submit" class="btn-ghost">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="panel onboarding-panel">
+      <h1 class="page-title">Welcome to MoneyMind.</h1>
+      <p class="subtitle" style="font-size: 1rem; line-height: 1.5;">
+        Before we point you at recommendations, we'd like to know a little
+        about your situation. The survey takes about two minutes. Every
+        question is skippable. You can edit any answer later from Settings.
+      </p>
+      <p class="subtitle" style="font-size: 1rem; line-height: 1.5; margin-top: 1rem;">
+        At the end there's an optional question about what feels stressful
+        — telling us those things softens the tone of related recommendations.
+        Your stressors never leave our database and we don't send them to any
+        AI service.
+      </p>
+      <p class="subtitle" style="font-size: .875rem; margin-top: 1rem;">
+        See the
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>
+        for the full detail on what we collect and how we use it.
+      </p>
+
+      <div class="onboarding-cta-row">
+        <form method="POST" action="/onboarding/skip-all" class="onboarding-skip-form">
+          <button type="submit" class="btn-ghost">Skip for now</button>
+        </form>
+        <a href="/onboarding/step/1" class="btn-primary btn-inline">Let's start →</a>
+      </div>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

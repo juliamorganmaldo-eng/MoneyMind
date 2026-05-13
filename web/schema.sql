@@ -450,3 +450,52 @@ CREATE INDEX IF NOT EXISTS idx_deletion_log_email      ON deletion_log(email);
 -- users whose 30-day window has elapsed.
 CREATE INDEX IF NOT EXISTS idx_users_soft_deleted ON users(deleted_at)
   WHERE is_deleted = TRUE;
+
+-- ── Onboarding survey (Phase A2) ─────────────────────────────────────
+-- One row per user. PRIMARY KEY on user_id (1:1 with users) so we don't
+-- need a separate ID — and so ON DELETE CASCADE drops the row when the
+-- user is hard-deleted. All answer columns are NULLABLE so partial
+-- progress is representable; CHECK constraints enforce option validity
+-- at the DB level so app bugs can't write garbage even with a bad
+-- whitelist in lib/survey.js.
+--
+-- completed_at is the "user is done with the onboarding flow" marker —
+-- set by /onboarding/complete (after question 7 or 8) AND by the
+-- skip-all welcome-screen action. Distinct from "all answers filled":
+-- a row can be completed_at-set with most fields NULL.
+CREATE TABLE IF NOT EXISTS survey_responses (
+  user_id           INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  age               INTEGER     CHECK (age IS NULL OR (age >= 13 AND age <= 120)),
+  life_stage        TEXT        CHECK (life_stage IS NULL OR life_stage IN ('in_school', 'working', 'both', 'between')),
+  income_source     TEXT        CHECK (income_source IS NULL OR income_source IN ('job', 'family', 'financial_aid', 'multiple', 'none')),
+  income_monthly    INTEGER     CHECK (income_monthly IS NULL OR (income_monthly >= 0 AND income_monthly <= 1000000)),
+  housing_situation TEXT        CHECK (housing_situation IS NULL OR housing_situation IN ('rent', 'own', 'with_family', 'other')),
+  employer_benefits TEXT        CHECK (employer_benefits IS NULL OR employer_benefits IN ('yes', 'no', 'not_sure')),
+  primary_goal      TEXT        CHECK (primary_goal IS NULL OR length(primary_goal) <= 200),
+  stressors         TEXT[]      CHECK (stressors IS NULL OR array_length(stressors, 1) <= 7),
+  skipped_at        TIMESTAMPTZ,
+  completed_at      TIMESTAMPTZ,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- For pre-existing survey_responses tables created without skipped_at
+-- (defensive — the CREATE TABLE IF NOT EXISTS above doesn't add columns
+-- to an already-existing table).
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS skipped_at TIMESTAMPTZ;
+
+-- skipped_at and completed_at are mutually exclusive: the user is
+-- either "opted out" of the flow or "finished with the flow" — never
+-- both. This CHECK fails loudly if a future bug ever tries to set both.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'survey_skipped_xor_completed') THEN
+    ALTER TABLE survey_responses
+      ADD CONSTRAINT survey_skipped_xor_completed
+      CHECK (NOT (skipped_at IS NOT NULL AND completed_at IS NOT NULL));
+  END IF;
+END$$;
+
+CREATE INDEX IF NOT EXISTS idx_survey_responses_completed_at
+  ON survey_responses(completed_at);
+CREATE INDEX IF NOT EXISTS idx_survey_responses_skipped_at
+  ON survey_responses(skipped_at);

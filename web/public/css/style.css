@@ -347,6 +347,151 @@ form input:focus {
 .auth-body > .auth-card { align-self: center; justify-self: center; }
 .auth-body > .app-footer { margin-top: 0; }
 
+/* ── Onboarding survey screens ────────────────────────────────────── */
+.onboarding-panel {
+  max-width: 640px;
+  margin: 1rem auto;
+}
+.onboarding-progress {
+  margin-bottom: 1.5rem;
+}
+.onboarding-progress-label {
+  display: block;
+  font-size: .8125rem;
+  color: var(--muted);
+  margin-bottom: .375rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.onboarding-progress-bar {
+  height: 4px;
+  background: var(--green-50);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.onboarding-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--green-700);
+  transition: width .25s ease;
+}
+.onboarding-progress-bonus .onboarding-progress-label {
+  color: var(--green-900);
+  background: var(--green-50);
+  display: inline-block;
+  padding: .25rem .625rem;
+  border-radius: 12px;
+}
+
+.onboarding-radio-group,
+.onboarding-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  margin: 1rem 0;
+}
+.onboarding-radio,
+.onboarding-checkbox {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .75rem .875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: .9375rem;
+}
+.onboarding-radio:hover,
+.onboarding-checkbox:hover { background: var(--green-50); }
+.onboarding-radio input,
+.onboarding-checkbox input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--green-700, #15803d);
+}
+
+.onboarding-suggestions {
+  margin-top: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+.onboarding-suggestions-label {
+  font-size: .8125rem;
+  color: var(--muted);
+  margin-right: .25rem;
+}
+.onboarding-chip {
+  padding: .375rem .75rem;
+  font-size: .8125rem;
+  background: var(--green-50);
+  color: var(--green-900);
+  border: 1px solid var(--green-100);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.onboarding-chip:hover { background: var(--green-100); }
+
+.onboarding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.onboarding-actions-right {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+.onboarding-footnote {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: .8125rem;
+  color: var(--muted);
+}
+.onboarding-footnote a { color: var(--green-700); }
+
+.onboarding-cta-row {
+  margin-top: 2rem;
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.onboarding-skip-form { margin: 0; display: inline; }
+
+/* Survey section on /settings — display + inline edit per field. */
+.survey-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .5rem 1rem;
+  align-items: center;
+  margin-top: .75rem;
+}
+.survey-grid > .survey-label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: .875rem;
+}
+.survey-grid > .survey-value {
+  color: var(--ink);
+  font-size: .875rem;
+}
+.survey-grid > .survey-value-empty {
+  color: var(--muted);
+  font-style: italic;
+  font-size: .875rem;
+}
+.survey-grid > .survey-edit {
+  font-size: .8125rem;
+  color: var(--green-700);
+  text-decoration: underline;
+}
+
 /* ── Settings page (Account section + danger affordances) ─────────── */
 .settings-row {
   display: flex;

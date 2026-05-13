@@ -21,6 +21,100 @@
   <main class="app-main">
     <h1 class="page-title">Settings</h1>
 
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="alert alert-info" style="margin-bottom: 1rem;"><%= flash %></div>
+    <% } %>
+
+    <%# Survey responses section — placed BEFORE Account so the
+        delete-account danger affordance stays at the bottom of the page. %>
+    <section class="panel">
+      <h2 class="panel-title">Your survey responses</h2>
+      <%
+        var s = (typeof survey !== 'undefined') ? survey : null;
+        function fmtLabel(value, list) {
+          if (!value) return null;
+          var match = list.find(function (o) { return o.value === value; });
+          return match ? match.label : value;
+        }
+        function fmtStressors(arr) {
+          if (!Array.isArray(arr) || arr.length === 0) return null;
+          return arr.map(function (k) {
+            var r = stressorRules[k];
+            return r ? r.label : k;
+          }).join(', ');
+        }
+        // Build a uniform display list. Each entry has its corresponding
+        // step number for the inline edit link (matches STEPS in routes/onboarding.js).
+        var rows = [
+          { label: 'Age',                 value: s && s.age,
+            display: s && s.age != null ? String(s.age) : null,                step: 1 },
+          { label: 'Life stage',          value: s && s.life_stage,
+            display: fmtLabel(s && s.life_stage, surveyOptions.lifeStage),     step: 2 },
+          { label: 'Income source',       value: s && s.income_source,
+            display: fmtLabel(s && s.income_source, surveyOptions.incomeSource), step: 3 },
+          { label: 'Monthly income',      value: s && s.income_monthly,
+            display: s && s.income_monthly != null ? ('$' + s.income_monthly + '/mo') : null, step: 4 },
+          { label: 'Housing',             value: s && s.housing_situation,
+            display: fmtLabel(s && s.housing_situation, surveyOptions.housingSituation), step: 5 },
+          { label: 'Employer benefits',   value: s && s.employer_benefits,
+            display: fmtLabel(s && s.employer_benefits, surveyOptions.employerBenefits), step: 6 },
+          { label: 'Primary goal',        value: s && s.primary_goal,
+            display: s && s.primary_goal ? s.primary_goal : null,              step: 7 },
+          { label: 'Stressors',           value: s && s.stressors,
+            display: fmtStressors(s && s.stressors),                           step: 8 },
+        ];
+      %>
+
+      <% if (s && s.skipped_at && !s.completed_at) { %>
+        <p class="subtitle">
+          You skipped the survey. Recommendations are generic until you fill it in.
+          <a href="/onboarding">Take the survey now →</a>
+        </p>
+      <% } else if (s && !s.completed_at && !s.skipped_at) { %>
+        <p class="subtitle">
+          You started but didn't finish.
+          <a href="/onboarding/resume">Pick up where you left off →</a>
+        </p>
+      <% } else if (s && s.completed_at) { %>
+        <p class="subtitle" style="margin-bottom: 1rem;">
+          These answers shape your recommendations. Edit any field anytime.
+        </p>
+      <% } else { %>
+        <p class="subtitle">
+          You haven't taken the survey yet.
+          <a href="/onboarding">Take it now →</a>
+        </p>
+      <% } %>
+
+      <% if (s) { %>
+        <div class="survey-grid">
+          <% rows.forEach(function (r) { %>
+            <div class="survey-label"><%= r.label %></div>
+            <% if (r.display) { %>
+              <div class="survey-value"><%= r.display %></div>
+            <% } else { %>
+              <div class="survey-value-empty">Not answered</div>
+            <% } %>
+            <a class="survey-edit" href="/onboarding/step/<%= r.step %>?from=settings">Edit</a>
+          <% }); %>
+        </div>
+
+        <div class="settings-row" style="margin-top: 1.5rem;">
+          <div>
+            <div class="settings-label">Delete survey responses</div>
+            <div class="settings-help">
+              Turns off personalized recommendations until you fill it in again.
+              This is immediate and permanent — no 30-day recovery window like
+              account deletion.
+            </div>
+          </div>
+          <button id="open-survey-delete-modal" type="button" class="btn-danger-link">
+            Delete my survey responses
+          </button>
+        </div>
+      <% } %>
+    </section>
+
     <section class="panel">
       <h2 class="panel-title">Account</h2>
       <p class="subtitle" style="margin-bottom: 1.5rem;">
@@ -42,6 +136,23 @@
       </div>
     </section>
   </main>
+
+  <%# Survey-delete modal — simpler than account-delete. No password
+      required (deletion is reversible by retaking the survey). %>
+  <dialog id="survey-delete-modal" class="confirm-modal">
+    <form method="POST" action="/account/survey/delete">
+      <h2 class="confirm-modal-title">Delete your survey responses?</h2>
+      <p class="confirm-modal-warn">
+        Deleting your survey responses will turn off personalized
+        recommendations until you complete the survey again.
+        <strong>This cannot be undone.</strong>
+      </p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="cancel-survey-delete" class="btn-ghost btn-inline">Cancel</button>
+        <button type="submit" class="btn-danger">Delete responses</button>
+      </div>
+    </form>
+  </dialog>
 
   <%# Confirmation modal — uses native <dialog>, no JS framework. The
       submit button is disabled until the user types DELETE (exact case)
@@ -77,6 +188,18 @@
       </div>
     </form>
   </dialog>
+
+  <script>
+    // Survey-delete modal — open / close, no password required.
+    (function () {
+      var openBtn = document.getElementById('open-survey-delete-modal');
+      var modal   = document.getElementById('survey-delete-modal');
+      var cancel  = document.getElementById('cancel-survey-delete');
+      if (!openBtn || !modal) return;
+      openBtn.addEventListener('click', function () { modal.showModal(); });
+      cancel.addEventListener('click', function () { modal.close(); });
+    })();
+  </script>
 
   <script>
     (function () {

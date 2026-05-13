@@ -1,0 +1,135 @@
+<%- include('../partials/head', { title: 'Question ' + step.n + ' — MoneyMind' }) %>
+<body class="app-body">
+  <header class="app-header">
+    <a href="/dashboard" class="brand brand-link" aria-label="MoneyMind">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">MoneyMind</span>
+    </a>
+    <div class="header-actions">
+      <form method="POST" action="/logout" class="logout-form">
+        <button type="submit" class="btn-ghost">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="panel onboarding-panel">
+      <%# Progress bar. Step 8 (stressors) is the optional bonus — render
+          a distinct "Bonus" label rather than "8 of 7". %>
+      <% if (step.isBonus) { %>
+        <div class="onboarding-progress onboarding-progress-bonus">
+          <span class="onboarding-progress-label">Bonus question (optional)</span>
+        </div>
+      <% } else { %>
+        <div class="onboarding-progress">
+          <span class="onboarding-progress-label">Step <%= step.n %> of <%= totalSteps %></span>
+          <div class="onboarding-progress-bar">
+            <span class="onboarding-progress-fill" style="width: <%= Math.round((step.n / totalSteps) * 100) %>%"></span>
+          </div>
+        </div>
+      <% } %>
+
+      <h1 class="page-title"><%= step.heading %></h1>
+      <p class="subtitle"><%= step.subcopy %></p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/onboarding/step/<%= step.n %><%= fromSettings ? '?from=settings' : '' %>" novalidate>
+        <% if (fromSettings) { %>
+          <input type="hidden" name="from" value="settings" />
+        <% } %>
+
+        <% var existing = survey ? survey[step.field] : null; %>
+
+        <% if (step.input === 'number') { %>
+          <label for="answer"><%= step.heading %></label>
+          <input
+            id="answer" name="<%= step.field %>" type="number"
+            min="<%= step.min %>" max="<%= step.max %>"
+            value="<%= existing != null ? existing : '' %>"
+            inputmode="numeric" autocomplete="off" />
+
+        <% } else if (step.input === 'radio') { %>
+          <div class="onboarding-radio-group">
+            <% options[step.optionsKey].forEach(function(opt) { %>
+              <label class="onboarding-radio">
+                <input type="radio" name="<%= step.field %>" value="<%= opt.value %>"
+                  <%= existing === opt.value ? 'checked' : '' %> />
+                <span><%= opt.label %></span>
+              </label>
+            <% }); %>
+          </div>
+
+        <% } else if (step.input === 'text') { %>
+          <label for="answer">Your goal</label>
+          <input
+            id="answer" name="<%= step.field %>" type="text"
+            maxlength="<%= step.maxLength %>"
+            value="<%= existing || '' %>"
+            autocomplete="off" />
+          <% if (step.suggestions && step.suggestions.length) { %>
+            <div class="onboarding-suggestions">
+              <span class="onboarding-suggestions-label">Or pick one:</span>
+              <% step.suggestions.forEach(function(s) { %>
+                <button type="button" class="onboarding-chip" data-fill="<%= s %>"><%= s %></button>
+              <% }); %>
+            </div>
+          <% } %>
+
+        <% } else if (step.input === 'checkbox-group') { %>
+          <div class="onboarding-checkbox-group">
+            <% step.stressorKeys.forEach(function(key) { %>
+              <% var rule = require('../../lib/stressor-rules').STRESSOR_TONE_RULES[key]; %>
+              <% var checked = Array.isArray(existing) && existing.indexOf(key) !== -1; %>
+              <label class="onboarding-checkbox">
+                <input type="checkbox" name="<%= step.field %>" value="<%= key %>" <%= checked ? 'checked' : '' %> />
+                <span><%= rule.label %></span>
+              </label>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <div class="onboarding-actions">
+          <%# "Skip for now" submits the form WITHOUT writing — see the
+              `skip=1` hidden value handling in routes/onboarding.js. %>
+          <button type="submit" name="skip" value="1" class="btn-ghost">Skip for now</button>
+          <div class="onboarding-actions-right">
+            <% if (step.n > 1) { %>
+              <a href="/onboarding/step/<%= step.n - 1 %>" class="btn-ghost btn-inline">← Back</a>
+            <% } %>
+            <button type="submit" class="btn-primary btn-inline">
+              <% if (fromSettings) { %>Save<% } else { %>Continue<% } %>
+            </button>
+            <% if (fromSettings) { %>
+              <a href="/settings" class="btn-ghost btn-inline">Cancel</a>
+            <% } %>
+          </div>
+        </div>
+      </form>
+
+      <p class="onboarding-footnote">
+        You can edit any answer later in <a href="/settings">Settings</a> ·
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">Why we ask</a>
+      </p>
+    </section>
+  </main>
+  <script>
+    // Goal-suggestion chips: clicking a chip fills the text field with
+    // that suggestion. Vanilla JS, no framework — same pattern as the
+    // rest of the app's tiny page-level scripts.
+    (function () {
+      var input = document.getElementById('answer');
+      if (!input) return;
+      document.querySelectorAll('.onboarding-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          input.value = btn.dataset.fill || '';
+          input.focus();
+        });
+      });
+    })();
+  </script>
+  <%- include('../partials/footer') %>
+</body>
+</html>

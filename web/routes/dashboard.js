@@ -234,7 +234,23 @@ router.get('/settings', requireAuth, async (req, res, next) => {
         res.redirect('/login');
       });
     }
-    res.render('settings', { email: rows[0].email });
+    const { getUserSurvey } = require('../lib/survey');
+    const surveyOptions = require('../lib/survey-options');
+    const { STRESSOR_TONE_RULES } = require('../lib/stressor-rules');
+    const survey = await getUserSurvey(req.session.userId);
+    // One-shot flash from session (set by onboarding/survey delete routes).
+    let flash = null;
+    if (req.session && req.session.flash) {
+      flash = req.session.flash;
+      delete req.session.flash;
+    }
+    res.render('settings', {
+      email: rows[0].email,
+      survey,
+      surveyOptions,
+      stressorRules: STRESSOR_TONE_RULES,
+      flash,
+    });
   } catch (err) {
     next(err);
   }

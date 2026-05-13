@@ -29,7 +29,9 @@ const privacyRoutes = require('./routes/privacy');
 // imported from `./routes/accounts` (plural) is the /api/accounts
 // endpoint family — distinct file, distinct concerns.
 const accountDeleteRoutes = require('./routes/account');
+const onboardingRoutes = require('./routes/onboarding');
 const { enforceIdleTimeout } = require('./middleware/idle-timeout');
+const { surveyCheck } = require('./middleware/survey-check');
 const { render404, render500 } = require('./lib/render-error');
 const { getTerm } = require('./lib/glossary');
 
@@ -142,6 +144,13 @@ app.use(authRoutes);
 app.use(passwordResetRoutes);
 app.use(emailVerificationRoutes);
 app.use(privacyRoutes);
+app.use(onboardingRoutes);
+
+// Survey-check runs AFTER public routers (login, /onboarding, /privacy,
+// etc.) so those stay reachable without a survey, and BEFORE the
+// auth-required routers so a logged-in user without a completed/skipped
+// survey gets bounced to /onboarding before any dashboard fetches.
+app.use(surveyCheck);
 // accountDeleteRoutes has mixed auth: POST /account/delete uses
 // per-route requireAuth, GET /account/deleted is public (the user just
 // had their session destroyed). Mounted in the public band so
