@@ -1,0 +1,67 @@
+<% /*
+  "Why this recommendation?" expandable partial.
+
+  Renders a collapsed "Why?" link below a recommendation. When expanded, shows:
+    - The rule that triggered the recommendation
+    - The user's actual data that matched the rule
+    - The assumptions being made
+    - An optional "learn more" link
+
+  This is the static, deterministic alternative to a chatbot. Each recommendation
+  type has a fixed structure that fills in user data — no LLM, no surprises.
+
+  USAGE (call from any EJS view via `include` with a `reasoning` local):
+    reasoning: {
+      rule: 'Subscriptions appearing 3+ months in a row at the same price are flagged as recurring.',
+      userData: 'Netflix charged $15.99 in February, March, and April.',
+      assumptions: ['Same merchant name across charges', 'Same charge amount'],
+      learnMoreUrl: '/help/subscription-detection'
+    }
+
+  PARAMS:
+    reasoning (required) — object with these keys:
+      - rule         (string)        Plain-English rule being applied
+      - userData     (string)        The user's actual data that triggered it
+      - assumptions  (array<string>) Assumptions baked into the rule
+      - learnMoreUrl (string, opt.)  Link to deeper explanation
+*/ %>
+<div class="mm-why">
+  <button type="button" class="mm-why-toggle" aria-expanded="false">
+    <span class="mm-why-icon" aria-hidden="true">▸</span>
+    Why this recommendation?
+  </button>
+  <div class="mm-why-content" hidden>
+    <div class="mm-why-section">
+      <h4 class="mm-why-heading">The rule we applied</h4>
+      <p><%= reasoning.rule %></p>
+    </div>
+
+    <div class="mm-why-section">
+      <h4 class="mm-why-heading">What we saw in your data</h4>
+      <p><%= reasoning.userData %></p>
+    </div>
+
+    <% if (reasoning.assumptions && reasoning.assumptions.length > 0) { %>
+      <div class="mm-why-section">
+        <h4 class="mm-why-heading">Assumptions we're making</h4>
+        <ul class="mm-why-assumptions">
+          <% reasoning.assumptions.forEach(function(assumption) { %>
+            <li><%= assumption %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <% if (reasoning.learnMoreUrl) { %>
+      <a href="<%= reasoning.learnMoreUrl %>" class="mm-why-learn-more">
+        Learn more about how this works →
+      </a>
+    <% } %>
+
+    <p class="mm-why-disclaimer">
+      MoneyMind shares general suggestions based on publicly available principles.
+      We're not financial advisors. For complex decisions, consider consulting a
+      fee-only financial advisor.
+    </p>
+  </div>
+</div>

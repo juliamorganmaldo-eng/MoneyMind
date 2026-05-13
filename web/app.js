@@ -31,6 +31,7 @@ const privacyRoutes = require('./routes/privacy');
 const accountDeleteRoutes = require('./routes/account');
 const { enforceIdleTimeout } = require('./middleware/idle-timeout');
 const { render404, render500 } = require('./lib/render-error');
+const { getTerm } = require('./lib/glossary');
 
 const PORT = Number(process.env.PORT) || 3001;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -119,6 +120,13 @@ app.use(function enforceAbsoluteTimeout(req, res, next) {
 });
 
 app.use(enforceIdleTimeout);
+
+// Inject getTerm into res.locals so partials/term.ejs can look up
+// glossary entries from any view, on any page, without per-route plumbing.
+app.use((req, res, next) => {
+  res.locals.getTerm = getTerm;
+  next();
+});
 
 app.get('/', (req, res) => {
   if (req.session && req.session.userId) return res.redirect('/dashboard');

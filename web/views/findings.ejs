@@ -21,6 +21,48 @@
   </header>
 
   <main class="app-main">
+    <% if (typeof demo !== 'undefined' && demo) { %>
+      <%# DEMO MODE — only rendered when ?demo=1 query param is set. Lets us
+          verify the new educational components (term tooltip + Why? expandable)
+          work end-to-end on the findings page without affecting production
+          users. The example finding mirrors the duplicate_subscription
+          detector's output shape (see web/lib/findings/detectors/subscriptions.js
+          buildDuplicateSubscription). The reasoning object is grounded in
+          the real KNOWN_OVERLAP_PAIRS heuristic from web/lib/duplicate-detection.js. -%>
+      <section class="panel" style="border-left: 3px solid #4a6fa5;">
+        <p class="subtitle" style="margin: 0 0 1rem;">
+          <strong>Demo mode.</strong> The block below is an example finding to
+          demonstrate how MoneyMind explains its work. Real findings are
+          personalized to your spending — they spot duplicate subscriptions,
+          sudden cost shifts, and changes in your
+          <%- include('partials/term', { termKey: 'netWorth' }) %>.
+        </p>
+
+        <div class="f-card f-tier-important">
+          <div class="f-stripe"></div>
+          <div class="f-body">
+            <div class="f-title">Possible duplicate: Spotify &amp; Apple Music.</div>
+            <%# Body matches the real detector template:
+                'Cancelling one could save up to ' + fmtUSD(cheaperSave) + '/mo.'
+                where cheaperSave = Math.min(lMo, rMo). With Spotify ≈ $11.99/mo
+                and Apple Music ≈ $10.99/mo, Math.min = $10.99 — the cheaper of
+                the two monthly equivalents (savings if you cancel the cheaper one). %>
+            <div class="f-text">Cancelling one could save up to $10.99/mo.</div>
+            <%- include('partials/why-expandable', { reasoning: {
+              rule: "Two active subscriptions whose names match a hardcoded list of commonly-overlapping services (e.g. Spotify ↔ Apple Music, Netflix ↔ Hulu, ChatGPT ↔ Claude) are flagged as possible duplicates. The list lives in web/lib/duplicate-detection.js (KNOWN_OVERLAP_PAIRS). MoneyMind does NOT currently flag duplicates by category-similarity — that heuristic was deliberately disabled before launch because it produced too many false positives across the 5 broad spending categories.",
+              userData: "You have two active recurring charges that match a known overlap pair: Spotify Premium (≈ $11.99/mo) and Apple Music (≈ $10.99/mo). Both are music-streaming subscriptions.",
+              assumptions: [
+                "Two services on the known-overlap list provide largely-overlapping value (e.g. both stream music) — but it's a personal call whether you want both.",
+                "We can't see whether you actively use both. The recommendation is 'consider cancelling one', not 'you should cancel one'.",
+                "The savings figure is the cheaper of the two monthly equivalents — Math.min($11.99, $10.99) = $10.99. That's the floor: cancel the cheaper sub and save that much; cancel the more expensive one and save more."
+              ],
+              learnMoreUrl: '/subscriptions'
+            } }) %>
+          </div>
+        </div>
+      </section>
+    <% } %>
+
     <div class="page-header-row">
       <div>
         <h1 class="page-title">Findings</h1>

@@ -1,0 +1,56 @@
+<% /*
+  Term tooltip partial.
+
+  Renders a financial term with an inline ⓘ icon. Hovering or tapping the icon
+  shows the short definition. Clicking "Learn more" expands to the long version.
+
+  USAGE (call from any EJS view via `include` with these locals):
+    termKey: 'apr'                                          // required
+    termKey: 'apr', display: 'Annual Percentage Rate'       // optional override of displayed text
+
+  PARAMS:
+    termKey  (required) — key into lib/glossary.js (e.g. 'apr', 'rothIra')
+    display  (optional) — text to show in the UI. Defaults to the term name from the glossary.
+
+  REQUIRES:
+    - app.js must inject `getTerm` into res.locals so this partial can look up terms.
+      Add to app.js after view engine setup:
+        const { getTerm } = require('./lib/glossary');
+        app.use((req, res, next) => { res.locals.getTerm = getTerm; next(); });
+
+    - public/css/education.css must be loaded on any page using this partial.
+    - public/js/education.js must be loaded on any page using this partial.
+*/ %>
+<%
+  const term = getTerm(termKey);
+  // `display` is an optional local. EJS throws ReferenceError on
+  // undeclared locals, so coerce here to a single safe variable that
+  // both branches below can reference unconditionally.
+  const _displayText = (typeof display !== 'undefined' && display) ? display : null;
+  // Fail soft — if a term is missing from the glossary, show the display text
+  // without a tooltip rather than breaking the page render.
+  if (!term) {
+%>
+  <span class="mm-term-missing"><%= _displayText || termKey %></span>
+<% } else { %>
+  <span class="mm-term" data-term-key="<%= termKey %>">
+    <span class="mm-term-text"><%= _displayText || term.term %></span><button
+      type="button"
+      class="mm-term-icon"
+      aria-label="What does <%= term.term %> mean?"
+      aria-expanded="false"
+    >ⓘ</button>
+    <span class="mm-term-tooltip" role="tooltip">
+      <strong class="mm-term-tooltip-title"><%= term.term %></strong>
+      <span class="mm-term-tooltip-short"><%= term.short %></span>
+      <button type="button" class="mm-term-learn-more">Learn more</button>
+    </span>
+    <div class="mm-term-detail" hidden>
+      <h3 class="mm-term-detail-title"><%= term.term %></h3>
+      <% term.long.split('\n\n').forEach(function(paragraph) { %>
+        <p><%= paragraph %></p>
+      <% }) %>
+      <button type="button" class="mm-term-detail-close">Close</button>
+    </div>
+  </span>
+<% } %>

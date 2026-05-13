@@ -209,7 +209,16 @@ router.get('/findings', requireAuth, (req, res) => {
   // Findings are server-derived from transactions, so account_count is
   // implicitly 0 → 0 findings. The findings.js empty-state copy already
   // handles "nothing to show".
-  res.render('findings');
+  // ?demo=1 reveals a static example block at the top of the page used
+  // to verify the educational components (term tooltips + Why?
+  // expandables) work end-to-end. Two gates:
+  //   1. ?demo=1 query param must be present (strict — '1' only)
+  //   2. session user MUST be user_id=1 (the operator). Any other
+  //      logged-in user hitting /findings?demo=1 sees the normal page.
+  // Both gates must pass. requireAuth above guarantees req.session.userId
+  // is a number, so the strict === comparison is safe.
+  const demo = req.query.demo === '1' && req.session.userId === 1;
+  res.render('findings', { demo });
 });
 
 router.get('/settings', requireAuth, async (req, res, next) => {
