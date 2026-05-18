@@ -134,6 +134,10 @@ router.get('/onboarding/step/:n', async (req, res, next) => {
       step,
       survey,
       options,
+      // Pass STRESSOR_TONE_RULES into the template so step.ejs can render
+      // the checkbox labels for step 8 without doing `require()` itself.
+      // (Templates receive data; they don't import code.)
+      stressorRules: STRESSOR_TONE_RULES,
       totalSteps: TOTAL_STEPS,
       stressorStep: STRESSOR_STEP,
       error: null,
@@ -199,6 +203,7 @@ router.post('/onboarding/step/:n', async (req, res, next) => {
         const survey = await getUserSurvey(userId);
         return res.status(400).render('onboarding/step', {
           step, survey, options,
+          stressorRules: STRESSOR_TONE_RULES,
           totalSteps: TOTAL_STEPS, stressorStep: STRESSOR_STEP,
           error: errorMsg, fromSettings,
         });

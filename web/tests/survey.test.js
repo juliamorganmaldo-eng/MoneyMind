@@ -429,6 +429,44 @@ test('POST /onboarding/complete sets completed_at and redirects to /dashboard', 
   assert.ok(row.completed_at);
 });
 
+// ── View-render coverage (regression guard for the step.ejs require() bug) ──
+//
+// Before this gap was caught, no test ever issued a GET /onboarding/step/N
+// against the harness — every route test used POST and asserted redirects.
+// The step 8 (`checkbox-group`) view contained `require('../../lib/...')`
+// that resolved relative to the EJS module, not the .ejs file path, and
+// therefore exploded only at render time. The two tests below would have
+// caught it on the first run.
+
+test('GET /onboarding/step/N returns 200 for every step (1..8) — render smoke', async () => {
+  const u = await makeUser('rendersmoke');
+  const { cookie } = await login(u.email);
+  for (let n = 1; n <= 8; n++) {
+    const r = await request('GET', '/onboarding/step/' + n, { cookie });
+    assert.equal(r.status, 200, `step ${n} should render 200, got ${r.status}`);
+    // Body should be HTML, not the error page.
+    assert.doesNotMatch(r.body, /Something went wrong on our end/,
+      `step ${n} response body shows the 500 error page`);
+  }
+});
+
+test('GET /onboarding/step/8 body contains stressor checkbox options', async () => {
+  const u = await makeUser('step8body');
+  const { cookie } = await login(u.email);
+  const r = await request('GET', '/onboarding/step/8', { cookie });
+  assert.equal(r.status, 200);
+  // Confirm every stressor key from STRESSOR_TONE_RULES rendered as a
+  // checkbox input. If the view ever loses access to stressorRules
+  // again, this fails on the labels not appearing.
+  const { STRESSOR_TONE_RULES } = require('../lib/stressor-rules');
+  Object.keys(STRESSOR_TONE_RULES).forEach((key) => {
+    assert.match(r.body, new RegExp('value="' + key + '"'),
+      `step 8 missing checkbox value="${key}"`);
+    assert.match(r.body, new RegExp(STRESSOR_TONE_RULES[key].label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+      `step 8 missing label for ${key}`);
+  });
+});
+
 test('POST /account/survey/delete hard-deletes survey row (no recovery window)', async () => {
   const u = await makeUser('survdel');
   const { cookie } = await login(u.email);

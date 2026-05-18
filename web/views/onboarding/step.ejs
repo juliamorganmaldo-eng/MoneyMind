@@ -79,9 +79,13 @@
           <% } %>
 
         <% } else if (step.input === 'checkbox-group') { %>
+          <%# stressorRules is passed in by the route — see routes/onboarding.js
+              GET /onboarding/step/:n. We do NOT require() inside templates;
+              `require` inside an EJS template resolves relative to the EJS
+              module's own location, not the .ejs file path, and would fail. %>
           <div class="onboarding-checkbox-group">
             <% step.stressorKeys.forEach(function(key) { %>
-              <% var rule = require('../../lib/stressor-rules').STRESSOR_TONE_RULES[key]; %>
+              <% var rule = stressorRules[key]; %>
               <% var checked = Array.isArray(existing) && existing.indexOf(key) !== -1; %>
               <label class="onboarding-checkbox">
                 <input type="checkbox" name="<%= step.field %>" value="<%= key %>" <%= checked ? 'checked' : '' %> />
