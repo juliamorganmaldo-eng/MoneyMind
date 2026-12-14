@@ -1,0 +1,4 @@
+# Rules mode and mock mode need NOTHING beyond Python 3.8+ standard library.
+# Install only the provider you actually use:
+# anthropic>=0.30   # for --provider anthropic (needs ANTHROPIC_API_KEY env var)
+# openai>=1.0       # for --provider openai    (needs OPENAI_API_KEY env var)
