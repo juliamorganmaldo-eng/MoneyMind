@@ -1,4 +1,13 @@
-require('dotenv').config({ path: require('path').join(__dirname, '../plaid-integration/.env') });
+// Load secrets from ../plaid-integration/.env (the author's local layout) if it
+// exists, otherwise fall back to a local .env so the server runs from a fresh
+// clone. Neither is required for the synthetic demo (see `npm run seed`).
+{
+  const path = require('path');
+  const fs = require('fs');
+  const externalEnv = path.join(__dirname, '../plaid-integration/.env');
+  const envPath = fs.existsSync(externalEnv) ? externalEnv : path.join(__dirname, '.env');
+  require('dotenv').config({ path: envPath });
+}
 
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');

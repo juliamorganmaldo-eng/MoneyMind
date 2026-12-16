@@ -282,6 +282,15 @@
     return sign + symbol + Math.abs(n).toFixed(2);
   }
   function txnSign(amt) { return Number(amt) > 0 ? 'out' : 'in'; }
+  // Postgres DATE serializes to a full ISO timestamp (e.g.
+  // "2026-12-14T00:00:00.000Z"); show a compact, timezone-safe "Mon D".
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDate(v) {
+    if (!v) return '';
+    var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return escapeHtml(String(v));
+    return MONTHS[Number(m[2]) - 1] + ' ' + Number(m[3]);
+  }
 
   async function loadRecent() {
     var listEl = document.getElementById('txn-list');
@@ -298,7 +307,7 @@
       listEl.className = '';
       listEl.innerHTML = '<ul class="txn-list">' + rows.map(function (t) {
         return '<li class="txn">'
-          + '<span class="txn-date">' + escapeHtml(t.date || '') + '</span>'
+          + '<span class="txn-date">' + fmtDate(t.date) + '</span>'
           + '<span class="txn-name">' + escapeHtml(t.merchant_name || t.name || 'Unknown')
             + (t.pending ? ' <span class="txn-pending">pending</span>' : '')
             + '</span>'

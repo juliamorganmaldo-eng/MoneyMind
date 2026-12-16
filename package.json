@@ -4,7 +4,11 @@
   "description": "MCP server for MoneyMind — Plaid transaction sync and financial analysis",
   "main": "server.js",
   "scripts": {
-    "start": "cd web && npm install && node app.js"
+    "start": "node --experimental-sqlite server.js",
+    "seed": "node --experimental-sqlite scripts/seed-mcp.js",
+    "web": "npm --prefix web start",
+    "web:seed": "npm --prefix web run seed",
+    "test": "node --test web/tests/csv-import.test.js web/tests/category-mapping.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",

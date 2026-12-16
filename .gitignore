@@ -1,7 +1,31 @@
+# Dependencies
 node_modules/
+
+# Environment / secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# Databases (regenerate with `npm run seed`)
 *.db
 *.db-shm
 *.db-wal
-.env
-web/.env
-web/node_modules/
+*.sqlite
+
+# Database backups / dumps
+moneymind_backup.sql
+*-backup-*.db
+*.dump
+
+# MCP drafting output (may contain personal content)
+actions/*
+!actions/.gitkeep
+
+# Eval harness outputs
+eval/cache/
+eval/results/
+__pycache__/
+
+# OS / editor noise
+.DS_Store
+*.log
