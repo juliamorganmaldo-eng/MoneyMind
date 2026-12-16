@@ -3,7 +3,7 @@
 // Asserts:
 //   • GET /privacy → 200 (no redirect to /login)
 //   • body contains "Privacy Policy"
-//   • body contains the contact email "juliamorgan.maldo@gmail.com"
+//   • body links to the contact page (GitHub Issues)
 //   • Location header is NOT set to /login (the auth-required routers
 //     would redirect us there if /privacy were accidentally gated)
 //
@@ -120,9 +120,9 @@ test('response body contains "Privacy Policy"', async () => {
   assert.match(r.body, /Privacy Policy/);
 });
 
-test('response body contains the contact email', async () => {
+test('response body contains the contact link', async () => {
   const r = await get('/privacy');
-  assert.match(r.body, /juliamorgan\.maldo@gmail\.com/);
+  assert.match(r.body, /github\.com\/juliamorganmaldo-eng\/MoneyMind\/issues/);
 });
 
 test('response is HTML, not JSON or plaintext', async () => {
